@@ -82,10 +82,9 @@ function measure() {
   L = { W, H, k, n, z, rail, dy, end, far, x0, thin: 112 * z, deep: 218 * z, gap: 8, seen: [innerWidth, innerHeight, screen.orientation?.angle].join() };
   if (n === 2) { // a player at each end, with the dealer between them
     const mid = (far + end) / 2; Object.assign(L, { dealer: { x: W / 2 - 2, y: mid, s: .98 }, shoe: { x: W - x0 - 41, y: mid }, menu: [x0 + 3, mid - 22], medal: [W / 2, mid + 141], off: { x: -90, y: mid }, bank: { x: -40, y: mid } });
-    const y = end - L.thin - 58; L.arcs = [{ y, sag: 20 }, { y: far + end - y - 25, sag: 20, flip: true }];
   } else {
-    const s = n === 1 ? 1.12 : .92, cy = dy + (n === 1 ? 57 : 48), arc = dy + (n === 1 ? 122 : 100); L.y0 = arc + 48; L.side = end - (n === 4 ? 0 : L.thin + L.gap) - L.y0;
-    Object.assign(L, { dealer: { x: W / 2 - 2, y: cy, s }, shoe: { x: W - x0 - 41, y: dy + 48 }, menu: [x0 + 3, dy - 2], medal: [W / 2, L.y0 + L.side / 2], off: { x: W / 2, y: -90 }, bank: { x: W / 2, y: cy - 60 }, arcs: [{ y: arc, sag: 24 }] });
+    const s = n === 1 ? 1.12 : .92, cy = dy + (n === 1 ? 57 : 48), foot = dy + (n === 1 ? 126 : 106); L.y0 = foot; L.side = end - (n === 4 ? 0 : L.thin + L.gap) - L.y0;
+    Object.assign(L, { dealer: { x: W / 2 - 2, y: cy, s }, shoe: { x: W - x0 - 41, y: dy + 48 }, menu: [x0 + 3, dy - 2], medal: [W / 2, L.y0 + L.side / 2], off: { x: W / 2, y: -90 }, bank: { x: W / 2, y: cy - 60 } });
   }
   stage.style.cssText = `width:${W}px;height:${H}px;transform:${quarter === -90 ? `translate(0,${innerHeight}px) rotate(-90deg)` : quarter ? `translate(${innerWidth}px,0) rotate(90deg)` : ''} translateX(${(vw - W * k) / 2}px) scale(${k})`;
 }
@@ -317,7 +316,7 @@ $('reset').onclick = () => { if (!sure) { sure = true; $('reset').textContent = 
 const awake = Club.awake;
 let lid;
 function paint() {
-  measure(); Art.felt($('felt'), L.W, L.H, { arcs: L.arcs, medal: L.medal, rail: L.rail });
+  measure(); Art.felt($('felt'), L.W, L.H, { medal: L.medal, rail: L.rail });
   things.querySelectorAll('.box').forEach((e) => e.remove()); const [top, under] = Art.shoe();
   for (const [c, zi] of [[under, 1], [top, 900]]) { c.className = 'box'; c.style.cssText = `position:absolute;width:78px;height:92px;left:${L.shoe.x - 39}px;top:${L.shoe.y - 46}px;z-index:${zi}`; things.append(c); }
   $('seats').style.setProperty('--time', '0s'); refresh(); layout({ dur: 1 }); requestAnimationFrame(() => requestAnimationFrame(() => $('seats').style.removeProperty('--time')));

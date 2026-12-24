@@ -107,16 +107,6 @@ const Art = (() => {
     g.scale(s, s);
     // Printed layout in gold foil
     if (look.print) look.print(g, foil); else {
-    // Each arc is a line of lettering between two rules; flipped ones read from the far end
-    for (const { y: top, sag, flip } of look.arcs) {
-      g.save(); if (flip) { g.translate(W, top * 2 + 25); g.rotate(Math.PI); }
-      const curve = (y) => { g.beginPath(); g.moveTo(8, y); g.quadraticCurveTo(W / 2, y + sag * 2, W - 8, y); g.stroke(); };
-      g.strokeStyle = foil(g, 0, top, W, top, .95); g.lineWidth = 1; curve(top); curve(top + 25); g.lineWidth = .5; curve(top + 2.800); curve(top + 22.200);
-      g.font = `14.500px Spartan, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#e9d294';
-      const words = 'Blackjack pays three to two', wide = [...words].map((x) => g.measureText(x).width + .7), sum = wide.reduce((a, b) => a + b, 0); let x = W / 2 - sum / 2;
-      [...words].forEach((ch, i) => { const cx = x + wide[i] / 2, p = (cx - 8) / (W - 16), y = top + 17.500 + 4 * sag * p * (1 - p); g.save(); g.translate(cx, y); g.rotate(Math.atan(4 * sag * (1 - 2 * p) / (W - 16))); g.fillText(ch, 0, 0); g.restore(); x += wide[i]; });
-      g.restore();
-    }
     // The spot where the brass medallion rests
     const [mx, my] = look.medal; g.strokeStyle = foil(g, mx - 54, my - 54, mx + 54, my + 54, .8);
     for (const [r, l] of [[56, 1], [52.500, .5]]) { g.lineWidth = l; g.beginPath(); g.arc(mx, my, r, 0, 7); g.stroke(); }

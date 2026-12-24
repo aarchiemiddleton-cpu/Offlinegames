@@ -1,4 +1,4 @@
-const VERSION = 'blackjack-f904e319ec';
+const VERSION = 'blackjack-22c5d2673d';
 const FILES = [
   "./",
   "fonts/spartan-bold.woff2",

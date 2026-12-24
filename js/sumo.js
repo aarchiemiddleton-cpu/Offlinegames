@@ -90,6 +90,7 @@ function hear(e) {
   const m = e.i === undefined ? null : bout.men[e.i], v = m && show[e.i];
   if (e.kind === 'lunge') { Sound.slide(); v.sv += 4 + 4 * e.c; puff(m.x - Math.cos(m.a) * 22, m.y - Math.sin(m.a) * 22, 3 + e.c * 8, 60 + 90 * e.c); }
   if (e.kind === 'step') { Sound.grip(); v.up = .7; puff(m.x, m.y, 3, 50); }
+  if (e.kind === 'save') { Sound.slide(); v.sv += 5; puff(m.x, m.y, 7, 90, '#e2c070'); }
   if (e.kind === 'full') Sound.clap();
   if (e.kind === 'tired') v.sv -= 5;
   if (e.kind === 'grip') { Sound.grip(); puff(e.x, e.y, 3, 50, '#e2c070'); }
@@ -112,13 +113,13 @@ function advance(dt) {
   if (state === 'fight') { held.forEach((h, i) => { if (h) steer(i); }); rival?.think(bout, dt); slow = Math.min(1, slow + dt * 6); }
   if (state === 'fight' || state === 'fall') { bout.step(dt); bout.events.splice(0).forEach(hear); }
   if (state === 'fall') {
-    slow = Math.min(1, slow + dt * 1.600); const m = bout.men[bout.loser]; if (m.fall > .5 && !m.thud) { m.thud = true; Sound.slap(.9); kick(Math.atan2(m.y, m.x), 14); puff(m.x, m.y, 12, 120, 'rgba(120,190,150,.55)'); }
+    slow = Math.min(1, slow + dt * 1.600); const m = bout.men[bout.loser]; if (m.fall > .4 && !m.thud) { m.thud = true; show[bout.loser].sv -= 9; Sound.slap(.9); kick(Math.atan2(m.y, m.x), 14); puff(m.x, m.y, 12, 120, 'rgba(120,190,150,.55)'); }
     if (since > 1.5) { if (Math.max(...wins) >= TO_WIN) finish(); else ready(); }
   }
 }
 function dress(dt) { // movement that is only for show
   clock += dt; if (slide) slide.t += dt;
-  bout.men.forEach((m, i) => { const v = show[i], sp = Math.hypot(m.vx, m.vy); v.sv += (-v.squash * 210 - v.sv * 12) * dt; v.squash = Math.max(-.32, Math.min(.3, v.squash + v.sv * dt)); v.up *= Math.exp(-7 * dt); v.pace += (Math.min(1, sp / 40) - v.pace) * Math.min(1, dt * 10); v.walk += dt * (4 + sp * .1); v.reach += ((m.mode === 'lunge' ? 1 : m.mode === 'recover' ? .5 : 0) - v.reach) * Math.min(1, dt * 22); if (m.mode === 'out') v.spin += dt * 4 * (i ? 1 : -1) * Math.max(0, 1 - m.fall); else if (m.mode === 'reel') v.spin = Math.sin(clock * 24) * .2; else v.spin *= Math.exp(-12 * dt); if (state === 'fight' && m.mode !== 'out' && sp > 90) Paint.scuff(m, sp > 170); });
+  bout.men.forEach((m, i) => { const v = show[i], sp = Math.hypot(m.vx, m.vy); v.sv += (-v.squash * 210 - v.sv * 12) * dt; v.squash = Math.max(-.32, Math.min(.3, v.squash + v.sv * dt)); v.up *= Math.exp(-7 * dt); v.pace += (Math.min(1, sp / 40) - v.pace) * Math.min(1, dt * 10); v.walk += dt * (4 + sp * .1); v.reach += ((m.mode === 'lunge' ? 1 : m.mode === 'recover' ? .5 : 0) - v.reach) * Math.min(1, dt * 22); if (m.mode === 'out') v.spin += dt * 4 * (i ? 1 : -1) * Math.max(0, 1 - m.fall); else { const sway = m.mode === 'reel' ? Math.sin(clock * 24) * .2 : m.tip > .25 ? Math.sin(clock * 15) * .28 * m.tip : 0; v.spin += (sway - v.spin) * Math.min(1, dt * 22); } if (state === 'fight' && m.mode !== 'out' && sp > 90) Paint.scuff(m, sp > 170); });
   for (const p of bits) { p.t += dt; if (!p.clash) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-4 * dt); p.vy *= Math.exp(-4 * dt); } } bits = bits.filter((p) => p.t < p.life);
 }
 const settle = (dt) => { const k = Math.exp(-11 * dt); shake = [shake[0] * k, shake[1] * k]; zoom *= Math.exp(-7 * dt); punch = Math.max(0, punch - dt * 5); pop = pop.map((x) => Math.max(0, x - dt * 2.500)); };
@@ -131,7 +132,7 @@ function draw() {
     const cpu = !!rival && i === 1, won = bout.loser === null ? 0 : bout.loser === i ? -1 : 1; let big = '', small = '';
     if (!paused && !cpu) {
       if (state === 'set') { const on = held[i]; big = on ? (held[1 - i] || rival ? 'Wait for it' : 'Ready') : 'Thumb down'; if (!on && rounds < 3) small = ['Hold to charge, let go to hit', 'Slide your thumb to aim', 'Tap to sidestep, flick to pick a side'][rounds]; }
-      if (state === 'fight' && since < .7) big = 'Go!'; if (state === 'fight' && men[i].mode === 'tired') big = 'Held too long!'; if (state === 'fall' && since > .25) big = won > 0 ? 'Your bout!' : 'You’re out';
+      if (state === 'fight' && since < .7) big = 'Go!'; if (state === 'fight' && men[i].mode === 'tired') big = 'Held too long!'; if (state === 'fight' && men[i].tip > .3 && men[i].mode === 'idle' && men[i].rest <= 0) big = 'Tap to get back!'; if (state === 'fall' && since > .25) big = won > 0 ? 'Your bout!' : 'You’re out';
     }
     Paint.end(g, i, { down: held[i] || (cpu && men[1].down), drag: held[i] ? drag[i] : null, wins: wins[i], pop: pop[i], low: L.ends[i], cpu, name: name(i), big, small, punch, stake: slide ? (slide.w === i ? table * 2 : 0) : table, tall });
   }

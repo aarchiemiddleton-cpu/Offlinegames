@@ -102,8 +102,8 @@ main{display:none}
 body[data-view=room] #room,body[data-view=blackjack] #stage,body[data-view=sumo] #sumo{display:block}
 #room,#sumo{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;overflow:clip}
 #roomfelt,#view{position:absolute;inset:0;width:100%;height:100%}
-#room h1{position:absolute;left:0;right:0;top:calc(var(--top) + 22px);text-align:center;font-weight:400;font-size:42px;line-height:48px}
-#games{position:absolute;left:30px;right:30px;top:calc(var(--top) + 112px);bottom:calc(var(--low) + 176px);display:grid;grid-template-rows:1fr 1fr;gap:16px}
+#room h1{position:absolute;left:0;right:0;top:var(--top);height:var(--head)}#room h1 canvas{position:absolute;inset:0;width:100%;height:100%}
+#games{position:absolute;left:30px;right:30px;top:calc(var(--top) + var(--head));bottom:calc(var(--low) + 176px);display:grid;grid-template-rows:1fr 1fr;gap:16px}
 #games button{position:relative;display:flex;align-items:center;gap:14px;padding:8px 16px 8px 10px;text-align:left;border-radius:18px;background:radial-gradient(120% 130% at 24% 40%,rgba(74,170,122,.34),rgba(8,48,31,.35));transition:transform .15s,filter .15s}
 #games button::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--foil);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 #games button:active{transform:scale(.98);filter:brightness(1.12)}
