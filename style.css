@@ -60,9 +60,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff3cf;outline-offse
 .brass{background:var(--brass);color:#2a1b07;box-shadow:inset 0 1px 0 rgba(255,250,225,.85),inset 0 -1px 0 rgba(90,60,15,.55),0 2px 5px rgba(0,14,7,.45)}
 .line{border:1px solid rgba(236,217,164,.65)}
 
-#medal{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .4s,transform .5s var(--glide),visibility 0s .4s;
-  background:radial-gradient(circle at 38% 28%,#fff3cb,#dcba6b 42%,#a97d34 88%);color:#2a1b07;font-size:22px;line-height:23px;box-shadow:inset 0 0 0 4px rgba(122,84,26,.30),inset 0 0 0 5px rgba(255,243,206,.6),0 5px 14px rgba(0,14,7,.5)}
-#medal.show{opacity:1;visibility:visible;transform:none;transition:opacity .5s .1s,transform .6s .1s var(--glide)}
+#medal{position:absolute;width:112px;height:116px;margin:-58px 0 0 -56px;opacity:0;visibility:hidden;transform:scale(.86);transition:opacity .3s .3s,transform .4s .25s var(--glide),visibility 0s .6s}
+#medal canvas{position:absolute;pointer-events:none}#medal .deck{left:20px;top:7.500px;width:72px;height:101px;border-radius:6px;box-shadow:0 2px 7px rgba(0,14,7,.5)}
+#medal .plate{left:-10px;top:35px;width:132px;height:50px;opacity:0;transition:opacity .2s}#medal[data-says=Deal] .plate:nth-last-child(2),#medal[data-says="Next hand"] .plate:last-child{opacity:1}
+#medal.show{opacity:1;visibility:visible;transform:none;transition:opacity .4s .1s,transform .5s .1s var(--glide)}
 #medal.show:active{transform:scale(.95);transition-delay:0s}
 #hint{position:absolute;pointer-events:none;width:92px;margin-left:-46px;text-align:center;font-size:17px;line-height:22px;transform:translateY(-50%);opacity:0;transition:opacity .5s}
 #hint.show{opacity:1}

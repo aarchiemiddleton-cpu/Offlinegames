@@ -94,6 +94,18 @@ const Art = (() => {
     return [m, c];
   }
 
+  // A brass nameplate, screwed on across the deck
+  function plate(text) {
+    const long = text.length > 5, w = long ? 116 : 82, h = 34, [c, g] = canvas(132, 50, 4), x = 66 - w / 2, y = 6, my = y + h / 2;
+    const dot = (px, py, r, ink) => { g.beginPath(); g.arc(px, py, r, 0, 7); g.fillStyle = ink; g.fill(); };
+    g.save(); g.shadowColor = 'rgba(0,14,7,.7)'; g.shadowBlur = 24; g.shadowOffsetY = 12; g.fillStyle = '#8f6c2c'; box(g, x, y, w, h, 7); g.fill(); g.restore();
+    const b = g.createLinearGradient(x, y, x + w * .4, y + h); b.addColorStop(0, '#f8eabf'); b.addColorStop(.4, '#dcba6b'); b.addColorStop(.75, '#b98f42'); b.addColorStop(1, '#dbb969'); g.fillStyle = b; box(g, x, y, w, h, 7); g.fill();
+    g.strokeStyle = 'rgba(96,64,18,.65)'; g.lineWidth = .9; box(g, x + 3, y + 3, w - 6, h - 6, 4.500); g.stroke();
+    for (const sx of [x + 9, x + w - 9]) { dot(sx, my, 2, '#7a5520'); dot(sx - .3, my - .4, 1.200, '#f3dfa6'); }
+    const gap = long ? .6 : 1.800; g.font = `700 ${long ? 13.500 : 20.500}px Spartan, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = gap + 'px'; g.fillStyle = '#2a1b07'; g.fillText(text, 66 + gap / 2, my + 1.500);
+    return c;
+  }
+
   function felt(c, W, H, look) {
     const s = Math.min(3, Math.max(2, devicePixelRatio || 1)), w = c.width = Math.round(W * s), h = c.height = Math.round(H * s), g = c.getContext('2d');
     const base = g.createRadialGradient(w / 2, h * .46, 0, w / 2, h * .46, h * .62);
@@ -106,11 +118,7 @@ const Art = (() => {
     g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, w, h);
     g.scale(s, s);
     // Printed layout in gold foil
-    if (look.print) look.print(g, foil); else {
-    // The spot where the brass medallion rests
-    const [mx, my] = look.medal; g.strokeStyle = foil(g, mx - 54, my - 54, mx + 54, my + 54, .8);
-    for (const [r, l] of [[56, 1], [52.500, .5]]) { g.lineWidth = l; g.beginPath(); g.arc(mx, my, r, 0, 7); g.stroke(); }
-    }
+    look.print?.(g, foil);
     // Shade under the rail, then the walnut and its brass inlay
     const R = look.rail, inner = (i) => g.roundRect(i, i, W - 2 * i, H - 2 * i, Math.max(4, 40 - i + R));
     for (let i = 0; i < 16; i++) { g.beginPath(); g.rect(0, 0, W, H); inner(R + i); g.fillStyle = 'rgba(0,16,8,.035)'; g.fill('evenodd'); }
@@ -121,5 +129,5 @@ const Art = (() => {
     g.beginPath(); inner(R - .5); g.strokeStyle = foil(g, 0, 0, W, H); g.lineWidth = 1.800; g.stroke();
     g.beginPath(); inner(R + 1); g.strokeStyle = 'rgba(0,16,8,.6)'; g.lineWidth = 1.200; g.stroke();
   }
-  return { foil, stamp, face: (c, four) => copy(face(c, four)), back: () => copy(back()), chip: (i) => copy(chip(i)), shoe, felt };
+  return { foil, stamp, face: (c, four) => copy(face(c, four)), back: () => copy(back()), chip: (i) => copy(chip(i)), shoe, plate, felt };
 })();

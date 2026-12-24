@@ -81,7 +81,7 @@ function measure() {
   // With one or two playing there is room for bigger cards; z is how much bigger
   L = { W, H, k, n, z, rail, dy, end, far, x0, thin: 112 * z, deep: 218 * z, gap: 8, seen: [innerWidth, innerHeight, screen.orientation?.angle].join() };
   if (n === 2) { // a player at each end, with the dealer between them
-    const mid = (far + end) / 2; Object.assign(L, { dealer: { x: W / 2 - 2, y: mid, s: .98 }, shoe: { x: W - x0 - 41, y: mid }, menu: [x0 + 3, mid - 22], medal: [W / 2, mid + 141], off: { x: -90, y: mid }, bank: { x: -40, y: mid } });
+    const mid = (far + end) / 2; Object.assign(L, { dealer: { x: W / 2 - 2, y: mid, s: .98 }, shoe: { x: W - x0 - 41, y: mid }, menu: [x0 + 3, mid - 22], medal: [W / 2, mid + 153], off: { x: -90, y: mid }, bank: { x: -40, y: mid } });
   } else {
     const s = n === 1 ? 1.12 : .92, cy = dy + (n === 1 ? 57 : 48), foot = dy + (n === 1 ? 126 : 106); L.y0 = foot; L.side = end - (n === 4 ? 0 : L.thin + L.gap) - L.y0;
     Object.assign(L, { dealer: { x: W / 2 - 2, y: cy, s }, shoe: { x: W - x0 - 41, y: dy + 48 }, menu: [x0 + 3, dy - 2], medal: [W / 2, L.y0 + L.side / 2], off: { x: W / 2, y: -90 }, bank: { x: W / 2, y: cy - 60 } });
@@ -218,7 +218,7 @@ function refresh() {
   for (let i = 0; i < 5; i++) text(i);
   const ready = seats.some((s) => s && s.bet >= LEAST && s.chips >= s.bet);
   const label = phase === 'bets' && ready ? 'Deal' : phase === 'over' ? 'Next hand' : '';
-  $('medal').classList.toggle('show', !!label); $('medal').disabled = !label; if (label) $('medal').firstChild.textContent = label;
+  $('medal').classList.toggle('show', !!label); $('medal').disabled = !label; if (label) { $('medal').firstChild.textContent = label; $('medal').dataset.says = label; }
   $('hint').textContent = 'Place a bet to play'; $('hint').classList.toggle('show', phase === 'bets' && !ready);
   $('house').classList.toggle('show', !!round); const d = (dealt.get('dealer') || []).filter((p) => p.seen && p.up); for (const h of [$('house'), $('house2')]) h.lastChild.textContent = d.length ? total(d.map((p) => p.card)) : ''; $('house2').classList.toggle('show', !!round && L?.n === 2);
 }
@@ -302,7 +302,11 @@ async function clear() {
   refresh(); layout(); save();
 }
 function sheen(i) { if (still.matches) return; const e = document.createElement('div'); e.className = 'sheen'; seatEls[i].append(e); setTimeout(() => e.remove(), 1600); }
-$('medal').onclick = () => { Sound.on(); if (phase === 'bets') deal(); else if (phase === 'over') clear(); };
+// The button is a small deck behind a nameplate; a tap fans the cards out and gathers them again
+const LEAN = [16, 0, -16], deck = [];
+function dress() { if (deck.length) return; LEAN.forEach((a) => { const c = Art.back(); c.className = 'deck'; c.style.transform = `rotate(${a}deg)`; deck.push(c); $('medal').append(c); }); for (const t of ['DEAL', 'NEXT HAND']) { const c = Art.plate(t); c.className = 'plate'; $('medal').append(c); } }
+const fan = () => { if (!still.matches) deck.forEach((c, i) => { const a = LEAN[i], rest = `translateX(0) rotate(${a}deg)`; if (a) c.animate([{ transform: rest }, { transform: `translateX(${a * 1.900}px) rotate(${a * 3.250}deg)`, offset: .45 }, { transform: rest }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' }); }); };
+$('medal').onclick = () => { fan(); Sound.on(); Sound.card(); if (phase === 'bets') deal(); else if (phase === 'over') clear(); };
 // Tap the felt during the deal to hurry it along
 stage.addEventListener('pointerdown', (e) => { Sound.on(); if (phase === 'deal' && !e.target.closest('button')) speed = 2.6; });
 
@@ -316,7 +320,7 @@ $('reset').onclick = () => { if (!sure) { sure = true; $('reset').textContent = 
 const awake = Club.awake;
 let lid;
 function paint() {
-  measure(); Art.felt($('felt'), L.W, L.H, { medal: L.medal, rail: L.rail });
+  measure(); dress(); Art.felt($('felt'), L.W, L.H, { rail: L.rail });
   things.querySelectorAll('.box').forEach((e) => e.remove()); const [top, under] = Art.shoe();
   for (const [c, zi] of [[under, 1], [top, 900]]) { c.className = 'box'; c.style.cssText = `position:absolute;width:78px;height:92px;left:${L.shoe.x - 39}px;top:${L.shoe.y - 46}px;z-index:${zi}`; things.append(c); }
   $('seats').style.setProperty('--time', '0s'); refresh(); layout({ dur: 1 }); requestAnimationFrame(() => requestAnimationFrame(() => $('seats').style.removeProperty('--time')));
