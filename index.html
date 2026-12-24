@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Club games</title>
+<meta name="claude:search" content="A small club of games for people sharing one phone laid flat, with one purse of virtual chips across all of them. Blackjack for one to five against an automatic dealer, and sumo for two, a one-thumb wrestling duel on a roulette ring with chips staked on the winner. It looks like a lamplit green baize table with walnut, brass and gold lettering.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d0f0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="The club">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="room">
+  <canvas id="roomfelt" aria-hidden="true"></canvas>
+  <h1>The club</h1>
+  <div id="games">
+    <button id="playCards" type="button"><canvas id="picCards" aria-hidden="true"></canvas><span><b>Blackjack</b>One to five players against the dealer</span></button>
+    <button id="playSumo" type="button"><canvas id="picSumo" aria-hidden="true"></canvas><span><b>Sumo</b>Two players, or take on the house</span></button>
+  </div>
+  <section aria-label="Accounts"><div id="members" class="tokens"></div></section>
+  <button id="hush" type="button"></button>
+</main>
+
+<main id="sumo">
+  <canvas id="view" role="img" aria-label="The sumo ring, seen from above"></canvas>
+  <button id="hold" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+  <section id="match" class="panel" hidden>
+    <h2>Sumo</h2>
+    <h3>Far end</h3><div id="farRow" class="tokens"></div>
+    <h3>Near end</h3><div id="nearRow" class="tokens"></div>
+    <h3>Stake each</h3>
+    <div id="stake"><button id="stakeLess" type="button" aria-label="Lower the stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><p><output id="stakeNow"></output><small id="stakeNote"></small></p><button id="stakeMore" type="button" aria-label="Raise the stake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <button id="fight" class="brass" type="button">Start</button>
+    <button id="sumoExit" class="plain" type="button">Back to the club</button>
+  </section>
+  <section id="sheet" class="panel" hidden><h2 id="sheetTitle"></h2><p id="sheetLine"></p><div id="sheetDo"></div></section>
+</main>
+
+<main id="stage" aria-label="Blackjack">
+  <canvas id="felt" aria-hidden="true"></canvas>
+  <div id="seats"></div>
+  <button id="medal" type="button"><span></span></button>
+  <p id="hint"></p>
+  <div id="things" aria-hidden="true"></div>
+  <div id="lamp" aria-hidden="true"></div>
+  <button id="menu" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.500h14M5 15.500h14"/></svg></button>
+  <p id="house"><span>Dealer</span><b></b></p>
+  <p id="house2" class="mid" aria-hidden="true"><span>Dealer</span><b></b></p>
+  <section id="plan" class="panel" hidden>
+    <h2>Blackjack</h2>
+    <h3 id="manyTitle">How many players?</h3><div id="many" role="group" aria-labelledby="manyTitle"></div>
+    <div id="map"></div>
+    <h3>Tap a name to sit them down</h3><div id="roster" class="tokens"></div>
+    <button id="begin" class="brass" type="button"></button>
+    <button id="planExit" class="plain" type="button">Back to the club</button>
+  </section>
+</main>
+<p id="say" class="unseen" aria-live="polite"></p>
+<div id="safe" aria-hidden="true"></div>
+
+<dialog id="person" aria-labelledby="personTitle">
+  <div class="sheet">
+    <h2 id="personTitle"></h2>
+    <label for="who">Name</label>
+    <input id="who" maxlength="10" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-describedby="taken">
+    <p id="taken" role="alert"></p>
+    <p id="stack"></p>
+    <button class="brass" id="sit" type="button"></button>
+    <button class="line" id="buy" type="button">Top up to 500</button>
+    <button class="line" id="leave" type="button"></button>
+    <button class="plain" type="button" data-close>Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="options" aria-labelledby="optionsTitle">
+  <div class="sheet">
+    <h2 id="optionsTitle">The table</h2>
+    <button class="line" id="sound" type="button" aria-pressed="true">Sound is on</button>
+    <button class="line" id="swap" type="button">Change players</button>
+    <button class="line" id="exit" type="button">Back to the club</button>
+    <p id="midhand">Finish this hand to go back to the club.</p>
+    <button class="line" id="reset" type="button">Reset this table to 500 each</button>
+    <h3>House rules</h3>
+    <p>Blackjack pays three to two. The dealer stands on every 17. You can double on your first two cards and split a pair once. Split aces get one card each.</p>
+    <button class="brass" type="button" data-close>Carry on playing</button>
+  </div>
+</dialog>
+
+<script src="js/cards.js"></script>
+<script src="js/blackjack.js"></script>
+<script src="js/bout.js"></script>
+<script src="js/club.js"></script>
+<script src="js/art.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/room.js"></script>
+<script src="js/table.js"></script>
+<script src="js/sumo.js"></script>
+<script>
+const hot = window.claude?.hot; hot?.snapshot?.(() => Club.S); hot?.ready ? hot.ready(Club.boot) : Club.boot(hot?.data);
+window.tableIdle = Club.idle;   // a safe moment to load an update
+</script>
+<script>
+// Keeps a copy of the whole game on this phone, so it opens with no signal
+if ('serviceWorker' in navigator) addEventListener('load', async () => {
+  const installed = !!navigator.serviceWorker.controller;
+  // When a new version has been saved, switch to it between hands, never during one
+  if (installed) navigator.serviceWorker.addEventListener('controllerchange', () => { const t = setInterval(() => { if (window.tableIdle?.()) { clearInterval(t); location.reload(); } }, 700); }, { once: true });
+  try {
+    const game = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }), check = () => { if (navigator.onLine) game.update().catch(() => {}); };
+    check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  } catch { /* plays online only */ }
+  navigator.storage?.persist?.().catch(() => {});
+});
+</script>
+</body>
+</html>
